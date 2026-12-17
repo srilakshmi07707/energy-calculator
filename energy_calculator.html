@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.min.js"></script>
+
+<!-- jsPDF library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Energy Usage Calculator - India</title>
+
+  <!-- Tailwind CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+
+  <!-- Chart & PDF Generator -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body class="bg-gray-50 font-['Plus_Jakarta_Sans']">
+
+  <!-- Hero Section -->
+  <div id="hero-section" class="relative min-h-screen flex items-center justify-center overflow-hidden text-white text-center px-6">
+    <div class="absolute inset-0 bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900"></div>
+
+    <div class="relative z-10 max-w-4xl mx-auto">
+      <span class="inline-block px-4 py-2 bg-blue-500 bg-opacity-20 backdrop-blur-sm rounded-full text-blue-200 text-sm font-medium border border-blue-400 border-opacity-30 mb-6">
+        ⚡ स्मार्ट ऊर्जा प्रबंधन | Smart Energy Management
+      </span>
+
+      <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+        Calculate Your
+        <span class="block bg-gradient-to-r from-blue-400 to-green-400 bg-clip-text text-transparent">Energy Usage</span>
+      </h1>
+
+      <p class="text-xl md:text-2xl text-blue-100 mb-8 max-w-2xl mx-auto">
+        Discover how much your Indian home appliances cost to run and get personalized recommendations to save money on your electricity bills.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+        <button onclick="showApplianceSection()" class="btn-gradient px-8 py-4 text-lg font-semibold shadow-2xl hover:scale-105 transition-all duration-300">
+          Start Calculating →
+        </button>
+        <button class="border-2 border-white border-opacity-30 text-white hover:bg-white hover:bg-opacity-10 px-8 py-4 text-lg backdrop-blur-sm rounded-lg">
+          Learn More
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="text-center">
+          <div class="text-3xl font-bold text-green-400 mb-2">₹50,000+</div>
+          <div class="text-blue-200">Average Annual Savings</div>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl font-bold text-blue-400 mb-2">1L+</div>
+          <div class="text-blue-200">Calculations Performed</div>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl font-bold text-indigo-400 mb-2">95%</div>
+          <div class="text-blue-200">Customer Satisfaction</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appliance Selection Section -->
+  <div id="appliance-section" class="hidden max-w-6xl mx-auto px-6 py-12">
+    <div class="text-center mb-12">
+      <h2 class="text-4xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">Select Your Home Appliances</h2>
+      <p class="text-lg text-gray-600 max-w-2xl mx-auto">Choose the appliances you have at home and set their daily usage hours to get accurate energy calculations.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <!-- Appliances Grid -->
+      <div class="lg:col-span-3" id="appliances-grid">
+        <!-- JS will populate this -->
+      </div>
+
+      <!-- Selected Summary -->
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-lg shadow-lg p-6 sticky top-6">
+          <h3 class="text-lg font-semibold mb-4">Selected Appliances</h3>
+          <div id="selected-appliances">
+            <p class="text-gray-500 text-center py-8">No appliances selected yet</p>
+          </div>
+          <button onclick="showSettingsSection()" id="next-button" class="btn-gradient w-full px-4 py-3 mt-4 disabled:opacity-50" disabled>
+            Calculate Usage →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Section -->
+  <div id="settings-section" class="hidden max-w-4xl mx-auto px-6 py-12">
+    <div class="text-center mb-12">
+      <h2 class="text-4xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">Energy Settings</h2>
+      <p class="text-lg text-gray-600 max-w-2xl mx-auto">Enter your location and electricity rate to get accurate cost calculations for your energy usage in India.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <!-- Location -->
+      <div class="bg-white rounded-lg shadow-lg p-6">
+        <h3 class="text-lg font-semibold mb-4 flex items-center">📍 Location & Billing</h3>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-2">City/State</label>
+            <select id="location-select" onchange="updateElectricityRate()">
+              <option value="National Average">National Average</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Mumbai">Mumbai (Maharashtra)</option>
+              <option value="Bangalore">Bangalore (Karnataka)</option>
+              <option value="Chennai">Chennai (Tamil Nadu)</option>
+              <option value="Kolkata">Kolkata (West Bengal)</option>
+              <option value="Hyderabad">Hyderabad (Telangana)</option>
+              <option value="Custom">Custom Location</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Electricity Rate (₹/kWh)</label>
+            <input type="number" id="electricity-rate" value="4.0" step="0.1" min="0" />
+            <p class="text-sm text-gray-500 mt-1">Check your electricity bill for the exact rate</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Home Info -->
+      <div class="bg-white rounded-lg shadow-lg p-6">
+        <h3 class="text-lg font-semibold mb-4 flex items-center">🏠 Home Information</h3>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-2">Home Size (sq ft)</label>
+            <input type="number" id="home-size" value="1000" min="0" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Home Type</label>
+            <select id="home-type">
+              <option value="1bhk">1 BHK Apartment</option>
+              <option value="2bhk" selected>2 BHK Apartment</option>
+              <option value="3bhk">3 BHK Apartment</option>
+              <option value="villa">Independent House/Villa</option>
+              <option value="studio">Studio Apartment</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Number of Residents</label>
+            <select id="residents">
+              <option value="1">1 Person</option>
+              <option value="2">2 People</option>
+              <option value="3">3 People</option>
+              <option value="4" selected>4 People</option>
+              <option value="5">5+ People</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-between mt-12">
+      <button onclick="showApplianceSection()" class="px-8 py-3 border border-gray-300 rounded-lg hover:bg-gray-50">← Back</button>
+      <button onclick="calculateAndShowResults()" class="btn-gradient px-8 py-3">Calculate Energy Costs 📊</button>
+    </div>
+  </div>
+
+  <!-- Results Section -->
+  <div id="results-section" class="hidden max-w-7xl mx-auto px-6 py-12">
+    <div class="bg-gradient-to-r from-blue-600 to-green-600 text-white p-8 rounded-lg mb-8 shadow-xl text-center">
+      <div class="flex justify-center items-center mb-4">
+        <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mr-4">
+          <span class="text-3xl">⚡</span>
+        </div>
+        <div>
+          <h1 class="text-4xl font-bold mb-2">ENERGY USAGE REPORT</h1>
+          <p class="text-xl opacity-90">Smart Energy Management System</p>
+        </div>
+      </div>
+      <div class="bg-white bg-opacity-20 backdrop-blur-sm rounded-lg p-4 mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        <div><strong>Property:</strong> <span id="report-home-type"></span></div>
+        <div><strong>Location:</strong> <span id="report-location"></span></div>
+        <div><strong>Rate:</strong> ₹<span id="report-rate"></span>/kWh</div>
+      </div>
+      <div class="mt-2 text-center">
+        <strong>Report Generated:</strong> <span id="report-date"></span>
+      </div>
+    </div>
+
+    <!-- Metrics, Chart, Recommendations -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8" id="metrics-cards"></div>
+    <div class="mt-8 bg-white rounded-xl shadow-lg border border-gray-200 p-6">
+      <h3 class="text-xl font-bold mb-4">⚡ Energy Usage Breakdown Chart</h3>
+      <canvas id="usage-chart"></canvas>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+      <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6">
+          <h3 class="text-xl font-bold">⚡ Energy Consumption Breakdown</h3>
+          <p class="text-blue-100 text-sm mt-2">Top energy consuming appliances</p>
+        </div>
+        <div class="p-6" id="appliance-breakdown"></div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-green-500 to-green-600 text-white p-6">
+          <h3 class="text-xl font-bold">💡 Energy Saving Recommendations</h3>
+          <p class="text-green-100 text-sm mt-2">Tips to reduce energy consumption</p>
+        </div>
+        <div class="p-6 space-y-4" id="recommendations-section"></div>
+      </div>
+    </div>
+
+    <!-- Benchmarks -->
+    <div class="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-xl p-8 border border-indigo-200 shadow-lg mt-12">
+      <h3 class="text-2xl font-bold text-center text-indigo-800 mb-6">📈 Benchmark Comparison (India)</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="comparison-section"></div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-center mt-12 no-print">
+      <button onclick="showApplianceSection()" class="px-8 py-3 border border-gray-300 rounded-lg hover:bg-gray-50">Modify Calculation</button>
+      <button onclick="downloadPDF()" class="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-8 py-3 rounded-lg shadow-lg">📄 Download PDF Report</button>
+      <button onclick="showHeroSection()" class="btn-gradient px-8 py-3">Start New Calculation</button>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="script.js"></script>
+</body>
+</html>
